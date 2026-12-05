@@ -594,6 +594,21 @@ $('#topAdd').innerHTML = ico('plus', 22, 2.2);
 $('#topAdd').addEventListener('click', () => openPlanSheet());
 greet();
 render();
+// splash: finish the bar once the first screen and fonts are ready, then fade out
+(() => {
+  const sp = document.getElementById('splash'); if (!sp || !window.__splash) return;
+  const t0 = performance.now(), MIN = 1300;
+  window.__splash.set(78);
+  const fonts = document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve();
+  const imgs = new Promise((r) => (document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true })));
+  const cap = new Promise((r) => setTimeout(r, 3500)); // never hang on a slow network
+  fonts.then(() => window.__splash.set(88));
+  Promise.race([Promise.all([fonts, imgs]), cap]).then(() => {
+    clearInterval(window.__splashTick);
+    window.__splash.set(100);
+    setTimeout(() => { sp.classList.add('done'); document.documentElement.style.background = '#eaf2ed'; setTimeout(() => sp.remove(), 600); }, Math.max(350, MIN - (performance.now() - t0)));
+  });
+})();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').then(() => checkNotify()).catch(() => {});
 }

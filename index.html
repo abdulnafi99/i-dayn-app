@@ -6,9 +6,10 @@
   <title>i-Dayn — Penjejak BNPL</title>
   <meta name="description" content="Jejak komitmen BNPL anda — TikTok, Shopee, Atome, Grab PayLater dan lain-lain — di satu tempat." />
   <meta name="theme-color" content="#0f4d3a" />
+  <meta name="format-detection" content="telephone=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="i-Dayn" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
@@ -18,8 +19,50 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* splash — inline so it paints before anything else loads */
+    html { background: #0b3b2c; }
+    #splash { position: fixed; inset: 0; z-index: 999; display: grid; place-items: center; color: #fff;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      background: radial-gradient(90% 60% at 50% 0%, #1f7a5a 0%, rgba(31,122,90,0) 70%), linear-gradient(170deg, #13573f, #0a3727);
+      font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; transition: opacity .5s ease, visibility .5s; }
+    #splash.done { opacity: 0; visibility: hidden; }
+    #splash .sp-in { display: flex; flex-direction: column; align-items: center; text-align: center; }
+    #splash img { width: 104px; height: 104px; border-radius: 28px; box-shadow: 0 24px 50px -16px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.12);
+      animation: spPop .9s cubic-bezier(.34,1.56,.64,1) both; }
+    #splash h1 { margin: 22px 0 4px; font-size: 32px; letter-spacing: -.03em; animation: spUp .7s .25s cubic-bezier(.22,1,.36,1) both; }
+    #splash p { margin: 0; font-size: 14px; color: #9fd3bb; animation: spUp .7s .35s cubic-bezier(.22,1,.36,1) both; }
+    #splash .sp-bar { width: 168px; height: 5px; border-radius: 9px; margin-top: 34px; overflow: hidden;
+      background: rgba(255,255,255,.14); animation: spUp .7s .45s cubic-bezier(.22,1,.36,1) both; }
+    #splash .sp-bar i { display: block; height: 100%; width: 0; border-radius: inherit;
+      background: linear-gradient(90deg, #7fd8b0, #ffd977); box-shadow: 0 0 12px rgba(127,216,176,.7); transition: width .35s ease; }
+    #splash .sp-pct { margin-top: 10px; font-size: 11.5px; letter-spacing: .12em; color: rgba(255,255,255,.55); font-variant-numeric: tabular-nums; }
+    #splash .sp-foot { position: absolute; bottom: calc(28px + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font-size: 12px; color: rgba(255,255,255,.45); }
+    @keyframes spPop { from { opacity: 0; transform: scale(.6) rotate(-8deg); } }
+    @keyframes spUp { from { opacity: 0; transform: translateY(12px); } }
+  </style>
+
 </head>
 <body>
+  <!-- splash screen -->
+  <div id="splash" role="status" aria-live="polite" aria-label="Memuatkan i-Dayn">
+    <div class="sp-in">
+      <img src="icons/icon-192.png" alt="" width="104" height="104" />
+      <h1>i-Dayn</h1>
+      <p>Kewangan lebih tenang, bermula di sini.</p>
+      <div class="sp-bar"><i id="spBar"></i></div>
+      <div class="sp-pct" id="spPct">0%</div>
+    </div>
+    <div class="sp-foot">Penjejak BNPL · Malaysia</div>
+  </div>
+  <script>
+    /* bar starts moving even before app.js loads */
+    (function () { var p = 0, bar = document.getElementById('spBar'), pct = document.getElementById('spPct');
+      window.__splash = { set: function (v) { p = Math.max(p, Math.min(100, v)); bar.style.width = p + '%'; pct.textContent = Math.round(p) + '%'; }, get: function () { return p; } };
+      window.__splashTick = setInterval(function () { if (p < 70) window.__splash.set(p + Math.random() * 9 + 3); }, 120);
+    })();
+  </script>
+
   <!-- animated ambient background for the glass layers -->
   <div class="ambient" aria-hidden="true">
     <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
