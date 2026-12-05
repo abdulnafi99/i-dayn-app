@@ -1,4 +1,4 @@
-/* ================= i-Dayn — Penjejak BNPL =================
+/* ================= i-Dayn Shield X — Penjejak BNPL =================
    Vanilla JS PWA. Data disimpan dalam localStorage peranti.
 =============================================================== */
 (() => {
@@ -9,7 +9,8 @@ const P = {
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   wallet: '<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/><path d="M16 14h.01"/>',
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
-  piggy: '<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/>',
+  // tabung: balang simpanan dengan syiling
+  tabung: '<rect x="7" y="2" width="10" height="3" rx="1"/><path d="M8.5 5v1.2c0 .7-.4 1.3-1 1.9C6.6 9 6 10 6 11.2V19a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-7.8c0-1.2-.6-2.2-1.5-3.1-.6-.6-1-1.2-1-1.9V5"/><circle cx="12" cy="15.5" r="2.6"/><path d="M12 14.4v2.2"/>',
   gear: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
@@ -177,7 +178,7 @@ const ROUTES = [
   { id: 'utama', label: 'Utama', icon: 'grid', render: viewHome },
   { id: 'komitmen', label: 'Komitmen', icon: 'wallet', render: viewPlans },
   { id: 'amaran', label: 'Amaran', icon: 'bell', render: viewAlerts },
-  { id: 'tabung', label: 'Tabung', icon: 'piggy', render: viewSavings },
+  { id: 'tabung', label: 'Tabung', icon: 'tabung', render: viewSavings },
   { id: 'tetapan', label: 'Tetapan', icon: 'gear', render: viewSettings },
 ];
 let filterProv = 'all';
@@ -402,12 +403,12 @@ function viewSettings() {
     <div class="section-head reveal"><h2>Aplikasi & data</h2></div>
     <div class="card reveal" style="padding:4px 16px">
       <div class="set-row"><span class="ico-chip" style="background:var(--mint);color:var(--green)">${ico('bell', 18)}</span><div class="grow"><b class="sm">Notifikasi peringatan</b><div class="xs muted">Sehari sebelum tarikh bayaran</div></div><button class="switch ${S.settings.notify ? 'on' : ''}" data-act="notify" role="switch" aria-checked="${S.settings.notify}" aria-label="Notifikasi"></button></div>
-      <div class="set-row" id="installRow" ${deferredInstall ? '' : 'hidden'}><span class="ico-chip" style="background:var(--mint);color:var(--green)">${ico('phone', 18)}</span><div class="grow"><b class="sm">Pasang i-Dayn</b><div class="xs muted">Tambah ke skrin utama</div></div><button class="btn primary sm" data-act="install">Pasang</button></div>
+      <div class="set-row" id="installRow" ${deferredInstall ? '' : 'hidden'}><span class="ico-chip" style="background:var(--mint);color:var(--green)">${ico('phone', 18)}</span><div class="grow"><b class="sm">Pasang i-Dayn Shield X</b><div class="xs muted">Tambah ke skrin utama</div></div><button class="btn primary sm" data-act="install">Pasang</button></div>
       <div class="set-row"><span class="ico-chip" style="background:var(--mint);color:var(--green)">${ico('download', 18)}</span><div class="grow"><b class="sm">Eksport data</b><div class="xs muted">Simpan salinan JSON</div></div><button class="btn ghost sm" data-act="export">Eksport</button></div>
       <div class="set-row"><span class="ico-chip" style="background:var(--mint);color:var(--green)">${ico('upload', 18)}</span><div class="grow"><b class="sm">Import data</b><div class="xs muted">Pulihkan daripada fail JSON</div></div><label class="btn ghost sm" style="cursor:pointer">Import<input type="file" accept="application/json,.json" id="importFile" hidden></label></div>
       <div class="set-row"><span class="ico-chip" style="background:var(--red-bg);color:var(--red)">${ico('refresh', 18)}</span><div class="grow"><b class="sm">Set semula data</b><div class="xs muted">Padam semua & muat data contoh</div></div><button class="btn danger sm" data-act="reset">Set semula</button></div>
     </div>
-    <p class="xs muted" style="text-align:center;margin-top:22px">i-Dayn v1.0 · Jejak BNPL dengan tenang.<br>Bukan nasihat kewangan. Untuk bantuan hutang, hubungi AKPK.</p>
+    <p class="xs muted" style="text-align:center;margin-top:22px">i-Dayn Shield X v1.1 · Jejak BNPL dengan tenang.<br>Bukan nasihat kewangan. Untuk bantuan hutang, hubungi AKPK.</p>
   `;
 }
 
@@ -555,7 +556,7 @@ async function checkNotify() {
   try {
     const reg = await navigator.serviceWorker?.ready;
     const opts = { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'idayn-due' };
-    reg ? reg.showNotification(`i-Dayn: ${rm(total)} perlu dibayar`, opts) : new Notification(`i-Dayn: ${rm(total)} perlu dibayar`, opts);
+    reg ? reg.showNotification(`i-Dayn Shield X: ${rm(total)} perlu dibayar`, opts) : new Notification(`i-Dayn Shield X: ${rm(total)} perlu dibayar`, opts);
     S.settings.lastNotified = key; save();
   } catch {}
 }

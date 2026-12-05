@@ -1,4 +1,4 @@
-# i-Dayn — Penjejak BNPL
+# i-Dayn Shield X — Penjejak BNPL
 
 PWA untuk menjejak semua komitmen **Beli Sekarang, Bayar Kemudian (BNPL)** di satu tempat:
 TikTok PayLater, SPayLater (Shopee), Atome, Grab PayLater — dan sebarang aplikasi BNPL lain di Malaysia
