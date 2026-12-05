@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>i-Dayn — Penjejak BNPL</title>
+  <meta name="description" content="Jejak komitmen BNPL anda — TikTok, Shopee, Atome, Grab PayLater dan lain-lain — di satu tempat." />
+  <meta name="theme-color" content="#0f4d3a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="i-Dayn" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- animated ambient background for the glass layers -->
+  <div class="ambient" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  </div>
+
+  <header class="topbar" id="topbar">
+    <div class="brand">
+      <img src="icons/icon.svg" alt="" width="34" height="34" />
+      <div>
+        <strong>i-Dayn</strong>
+        <small id="greet">Selamat datang</small>
+      </div>
+    </div>
+    <button class="icon-btn glass" id="topAdd" aria-label="Tambah komitmen"></button>
+  </header>
+
+  <main id="view" class="view" tabindex="-1"></main>
+
+  <nav class="dock glass" id="dock" aria-label="Navigasi utama"></nav>
+
+  <div class="sheet-backdrop" id="backdrop" hidden></div>
+  <section class="sheet glass-strong" id="sheet" role="dialog" aria-modal="true" hidden>
+    <div class="sheet-grip"></div>
+    <div id="sheetBody"></div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

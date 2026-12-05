@@ -1,0 +1,26 @@
+{
+  "name": "i-Dayn — Penjejak BNPL",
+  "short_name": "i-Dayn",
+  "description": "Jejak semua komitmen Beli Sekarang Bayar Kemudian (BNPL) anda — TikTok, Shopee, Atome, Grab PayLater dan lain-lain — di satu tempat.",
+  "id": "./",
+  "start_url": "./#/utama",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef4f0",
+  "theme_color": "#0f4d3a",
+  "lang": "ms-MY",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Tambah komitmen", "short_name": "Tambah", "url": "./#/komitmen?add=1",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Amaran bayaran", "short_name": "Amaran", "url": "./#/amaran",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
