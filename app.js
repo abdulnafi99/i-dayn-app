@@ -105,16 +105,33 @@ const nextDue = (p) => (isDone(p) ? null : dueOf(p, p.paid));
 const remaining = (p) => inst(p) * (p.months - p.paid);
 const active = () => S.plans.filter((p) => !isDone(p));
 
-function monthCommit(ref = today()) {
-  // jumlah ansuran yang jatuh tempoh dalam bulan rujukan
+function monthDue(ref) {
+  // ansuran yang jatuh tempoh dalam bulan rujukan (dibayar atau belum)
   let sum = 0, n = 0;
-  for (const p of S.plans) {
-    for (let i = 0; i < p.months; i++) {
-      const d = dueOf(p, i);
-      if (d.getFullYear() === ref.getFullYear() && d.getMonth() === ref.getMonth()) { sum += inst(p); n++; }
-    }
+  for (const p of S.plans) for (let i = 0; i < p.months; i++) {
+    const d = dueOf(p, i);
+    if (d.getFullYear() === ref.getFullYear() && d.getMonth() === ref.getMonth()) { sum += inst(p); n++; }
   }
   return { sum, n };
+}
+// semua ansuran belum dibayar yang tarikhnya sudah lepas
+function arrears(beforeDate = today()) {
+  const out = [];
+  for (const p of active()) for (let i = p.paid; i < p.months; i++) { const d = dueOf(p, i); if (d < beforeDate) out.push({ p, i, d }); }
+  return out;
+}
+function monthCommit(t = today()) {
+  const firstOfMonth = new Date(t.getFullYear(), t.getMonth(), 1);
+  const cur = monthDue(t);
+  const carried = arrears(firstOfMonth).reduce((a, x) => a + inst(x.p), 0); // tunggakan dari bulan lepas
+  if (cur.sum + carried > 0 || !active().length) return { sum: cur.sum + carried, carried, ref: t, n: cur.n, ahead: false };
+  // tiada bayaran bulan ini: tunjuk bulan seterusnya yang ada bayaran
+  for (let k = 1; k <= 24; k++) { const r = addMonths(firstOfMonth, k), m = monthDue(r); if (m.sum > 0) return { sum: m.sum, carried: 0, ref: r, n: m.n, ahead: true }; }
+  return { sum: 0, carried: 0, ref: t, n: 0, ahead: false };
+}
+function nextPayment() {
+  const t = today();
+  return active().map((p) => ({ p, d: nextDue(p) })).filter((x) => x.d >= t).sort((a, b) => a.d - b.d)[0] || null;
 }
 function monthlyLoad() { return active().reduce((a, p) => a + inst(p), 0); }
 function upcoming(days) {
@@ -141,7 +158,12 @@ function freeDate() {
 }
 function alertsList() {
   const out = [];
-  overdue().forEach(({ p, d }) => out.push({ lvl: 'bad', p, d, title: `Tertunggak: ${prov(p.providerId).name}`, text: `${p.item} — ${rm(inst(p))} sepatutnya dibayar ${fmtD(d)} (${daysBetween(d, today())} hari lalu).` }));
+  overdue().forEach(({ p, d }) => {
+    const n = arrears().filter((x) => x.p === p).length;
+    out.push({ lvl: 'bad', p, d, title: `Tertunggak: ${prov(p.providerId).name}`, text: n > 1
+      ? `${p.item} — ${n} ansuran belum dibayar (${rm(inst(p) * n)}). Paling lama ${fmtD(d)}, ${daysBetween(d, today())} hari lalu.`
+      : `${p.item} — ${rm(inst(p))} sepatutnya dibayar ${fmtD(d)} (${daysBetween(d, today())} hari lalu).` });
+  });
   upcoming(7).forEach(({ p, d }) => {
     const n = daysBetween(today(), d);
     out.push({ lvl: n <= 2 ? 'warn' : 'ok', p, d, title: n === 0 ? `Hari ini: ${prov(p.providerId).name}` : n === 1 ? `Esok: ${prov(p.providerId).name}` : `Dalam ${n} hari: ${prov(p.providerId).name}`, text: `${p.item} — ansuran ${p.paid + 1}/${p.months}, ${rm(inst(p))} pada ${fmtD(d)}.` });
@@ -231,8 +253,11 @@ const emptyBox = (title, text, btn = true) => `<div class="card empty reveal"><d
 
 /* ---------- views ---------- */
 function viewHome() {
-  const t = today(), mc = monthCommit(t), h = health(), up = upcoming(7), od = overdue();
-  const upSum = up.reduce((a, x) => a + inst(x.p), 0) + od.reduce((a, x) => a + inst(x.p), 0);
+  const t = today(), mc = monthCommit(t), h = health(), up = upcoming(7), od = overdue(), arr = arrears();
+  const arrSum = arr.reduce((a, x) => a + inst(x.p), 0);
+  const upSum = up.reduce((a, x) => a + inst(x.p), 0) + arrSum;
+  const np = nextPayment();
+  const showNext = upSum === 0 && np; // tiada apa dalam 7 hari: tunjuk bayaran seterusnya
   const end7 = addDays(t, 7);
   const range = t.getMonth() === end7.getMonth() ? `${t.getDate()}–${end7.getDate()} ${BLN[t.getMonth()]} ${t.getFullYear()}` : `${fmtShort(t)} – ${fmtShort(end7)}`;
   const nAct = active().length;
@@ -245,9 +270,10 @@ function viewHome() {
 
     <a class="hero-card reveal" href="#/komitmen" style="display:block;text-decoration:none">
       <svg class="watermark" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${P.shield}</svg>
-      <div class="hero-top"><span>Komitmen bulan ini</span>${ico('wallet', 20)}</div>
+      <div class="hero-top"><span>${mc.ahead ? `Komitmen ${BULAN[mc.ref.getMonth()]}` : 'Komitmen bulan ini'}</span>${ico('wallet', 20)}</div>
       <div class="hero-amt tnum" data-count="${mc.sum.toFixed(2)}">${rm(mc.sum)}</div>
-      <div class="hero-meta">${BULAN[t.getMonth()]} ${t.getFullYear()}<i>·</i>${nAct} komitmen aktif</div>
+      <div class="hero-meta">${mc.ahead ? `Tiada bayaran ${BULAN[t.getMonth()]}` : `${BULAN[t.getMonth()]} ${t.getFullYear()}`}<i>·</i>${nAct} komitmen aktif</div>
+      ${mc.carried > 0 ? `<div class="hero-meta" style="margin-top:6px;color:#ffc9c2">Termasuk tunggakan ${rm(mc.carried)}</div>` : ''}
       <div class="hero-foot"><span>${ico('shield', 18)} Lebih sedar, lebih terkawal.</span>${ico('arrowUR', 20)}</div>
     </a>
 
@@ -262,13 +288,13 @@ function viewHome() {
         <p class="xs muted" style="margin:12px 0 0;line-height:1.45">${h.msg}</p>
       </div>
       <div class="card reveal">
-        <div class="mini-head"><span>Bayaran terdekat</span>${ico('cal', 20)}</div>
-        <div class="big-num tnum" data-count="${upSum.toFixed(2)}">${rm(upSum)}</div>
-        <div class="sm muted">Dalam 7 hari akan datang</div>
+        <div class="mini-head"><span>${showNext ? 'Bayaran seterusnya' : 'Bayaran terdekat'}</span>${ico('cal', 20)}</div>
+        <div class="big-num tnum" data-count="${(showNext ? inst(np.p) : upSum).toFixed(2)}">${rm(showNext ? inst(np.p) : upSum)}</div>
+        <div class="sm muted">${showNext ? `${daysBetween(t, np.d)} hari lagi · ${esc(prov(np.p.providerId).name)}` : arrSum ? `Termasuk tunggakan ${rm(arrSum)}` : 'Dalam 7 hari akan datang'}</div>
         <div class="divider"></div>
         <a class="row between" href="#/amaran" style="text-decoration:none;color:inherit">
           <span class="row"><span class="ico-chip" style="background:${od.length ? 'var(--red-bg)' : '#fde9dc'};color:${od.length ? 'var(--red)' : 'var(--orange)'}">${ico('clock', 18)}</span>
-            <span style="min-width:0"><b class="sm" style="display:block">${up.length + od.length} bayaran${od.length ? ` · ${od.length} lewat` : ''}</b><span class="xs muted" style="white-space:nowrap">${range}</span></span></span>
+            <span style="min-width:0"><b class="sm" style="display:block">${showNext ? esc(np.p.item) : `${up.length + arr.length} bayaran${arr.length ? ` · ${arr.length} lewat` : ''}`}</b><span class="xs muted" style="white-space:nowrap">${showNext ? fmtD(np.d) : range}</span></span></span>
           ${ico('arrowR', 18)}
         </a>
       </div>

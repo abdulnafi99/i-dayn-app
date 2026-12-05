@@ -1,5 +1,5 @@
 /* i-Dayn service worker — offline app shell */
-const CACHE = 'idayn-v2';
+const CACHE = 'idayn-v3';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
